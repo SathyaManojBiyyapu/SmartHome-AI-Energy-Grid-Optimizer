@@ -1,0 +1,19 @@
+node_modules
+dist
+.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+backend/.venv/
+*.db
+*.sqlite3
+backend/energy.db
+
+# Runtime logs
+*.log
+*.err
+*.tsbuildinfo
+.DS_Store
