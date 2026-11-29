@@ -205,6 +205,19 @@ export interface ControlSnapshot {
 }
 
 
+export interface AssistantCard {
+  label: string;
+  value: string;
+  hint?: string;
+}
+
+export interface AssistantReply {
+  intent: string;
+  reply: string;
+  cards: AssistantCard[];
+  suggestions: string[];
+}
+
 async function get<T>(path: string): Promise<T> {
   const r = await fetch(`${API_URL}/api/capstone${path}`);
   if (!r.ok) throw new Error(`Backend replied ${r.status} for ${path}`);
@@ -302,5 +315,7 @@ export const capApi = {
         reading_count: number;
       }[];
     }>("/admin/homes"),
+  assistant: (message: string) =>
+    post<AssistantReply>("/assistant", { message }),
 };
 

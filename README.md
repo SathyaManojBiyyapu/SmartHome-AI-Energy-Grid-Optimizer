@@ -20,6 +20,15 @@ Creates the venv, installs both dependency sets, starts the backend (waits for
 `-Check` prints the planned steps without starting anything; `-SkipInstall`
 skips provisioning when the venv and `node_modules` already exist.
 
+After the first setup, the shorter command is:
+
+```powershell
+npm start
+```
+
+Do not use `npm run dev` by itself for normal use: that starts only the
+frontend, while the dashboard also requires the FastAPI backend on port 8000.
+
 ### Manual (two terminals)
 
 Backend (FastAPI + SQLite + scikit-learn), http://localhost:8000:
@@ -71,7 +80,7 @@ cd backend
 | ML | scikit-learn (Gradient Boosting forecasting, Isolation Forest anomalies), NumPy |
 | Database | SQLite (collections modelled on the capstone Firestore schema) |
 | Frontend | React 19, TypeScript, Vite, React Router, Recharts, lucide-react |
-| Tests | pytest (52 tests: physics, preprocessing, AI, API, control, live meter, bootstrap) |
+| Tests | pytest (62 tests: physics, preprocessing, AI, API, control, live meter, bootstrap, assistant) |
 
 ## Feature tour (11 pages)
 
@@ -95,6 +104,13 @@ UI.
 
 A **notification bell** in the top menu bar polls `/alerts` and shows the live
 alert count (red badge when critical/high alerts exist).
+
+A floating **AI Energy Assistant** chatbot (bottom-right on every page) answers
+questions in natural language — live usage, costs, per-appliance drill-down,
+peak, anomalies, forecast, grid — with every number computed from the database
+at ask-time (`backend/assistant.py`, `POST /assistant`). It can also run
+anomaly detection, forecasts and recommendation generation on request, and
+suggests follow-up questions after each answer.
 
 ### Live data (real-time meter)
 
@@ -131,6 +147,7 @@ GET  /appliances           GET  /analytics/summary     POST /control/toggle
 GET  /admin/overview       GET  /admin/homes           POST /control/reset
 GET  /live                 POST /live/tick             POST /live/start
 GET  /health               POST /live/stop             POST /demo/seed
+POST /assistant
 ```
 
 ## Data pipeline (what happens on a request)
@@ -165,5 +182,4 @@ moves the house voltage with real physics (`V = 230 − 16·kW/8 kW`, `I = P/(V�
 - Forecast is a per-hour Gradient-Boosting model (recursive multi-step),
   not a full SARIMA/prophet pipeline.
 - The grid feed and the smart meter are simulated, not live utility/AMI feeds.
-
 

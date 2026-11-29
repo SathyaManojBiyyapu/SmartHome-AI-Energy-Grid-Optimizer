@@ -1,11 +1,14 @@
 /**
  * Typed client for the FastAPI backend of the Smart-Home AI Energy Grid
  * Optimizer. The API base URL comes from VITE_API_URL (see .env) and
- * defaults to http://localhost:8000 for local development.
+ * defaults to http://127.0.0.1:8000 for local development. The launcher binds
+ * the backend to IPv4, so using the explicit loopback address also avoids
+ * localhost resolving to IPv6 on systems where the backend is not listening
+ * on ::1.
  */
 
 export const API_URL: string =
-  import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+  import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
 
 export interface CurrentReading {
   timestamp: string;

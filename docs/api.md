@@ -26,6 +26,7 @@ Base URL: `http://localhost:8000`. All capstone endpoints are prefixed with
 | POST | `/api/capstone/anomalies/detect` | Re-run Isolation Forest + z-score detection over 30 days. |
 | GET | `/api/capstone/recommendations` | Stored recommendations. |
 | POST | `/api/capstone/recommendations/generate` | Regenerate recommendations from live data + grid prices. |
+| POST | `/api/capstone/assistant` | Conversational energy assistant. Body `{"message": "..."}` → `{intent, reply, cards, suggestions}` — intent-matched Q&A computed live from the readings (usage, cost, appliances, peak, forecast, anomalies, grid) plus safe actions: "run anomaly detection", "run forecast", "generate recommendations". |
 
 ## Live control (appliance switches + voltage response)
 

@@ -5,6 +5,7 @@ import "./style.css";
 
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import CapstoneApp from "./capstone/CapstoneApp";
+import AuthGate from "./capstone/AuthGate";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -12,7 +13,7 @@ createRoot(document.getElementById("root")!).render(
       <Routes>
         {/* Main app: Smart Home AI Energy Grid Analyzer (capstone) */}
         <Route path="/mvp/*" element={<App />} />
-        <Route path="/*" element={<CapstoneApp />} />
+        <Route path="/*" element={<AuthGate />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,

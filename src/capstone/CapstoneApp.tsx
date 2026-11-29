@@ -15,6 +15,8 @@ import GridMonitor from "./pages/GridMonitor";
 import Simulation from "./pages/Simulation";
 import System from "./pages/System";
 import Alerts from "./pages/Alerts";
+import Assistant from "./Assistant";
+import type { LoginResponse } from "../api";
 
 const NAV = [
   { to: "", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -35,7 +37,13 @@ const SEV_CLASS: Record<string, string> = {
   HIGH: "sev-high", CRITICAL: "sev-critical",
 };
 
-export default function CapstoneApp() {
+export default function CapstoneApp({
+  session,
+  onSignOut,
+}: {
+  session: LoginResponse;
+  onSignOut: () => void;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [alerts, setAlerts] = useState<AlertRow[]>([]);
@@ -130,6 +138,8 @@ export default function CapstoneApp() {
           <span className="csp-home-chip">
             <Bell size={13} /> HOME-001
           </span>
+          <span className="csp-user-name">{session.name}</span>
+          <button className="csp-signout" onClick={onSignOut}>Sign out</button>
           <button
             className="csp-burger"
             aria-label="Toggle menu"
@@ -176,6 +186,8 @@ export default function CapstoneApp() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+
+      <Assistant />
     </div>
   );
 }

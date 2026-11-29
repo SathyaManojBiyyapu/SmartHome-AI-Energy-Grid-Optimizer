@@ -403,7 +403,7 @@ function Dashboard({
             <div>
               <b>Backend unreachable</b>
               <span>
-                {error} — is uvicorn running on http://localhost:8000?
+                {error} — is uvicorn running on http://127.0.0.1:8000?
               </span>
             </div>
           </div>

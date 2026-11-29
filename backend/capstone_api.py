@@ -17,6 +17,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 import anomaly
+import assistant
 import demo
 import energy
 import forecast_ai
@@ -39,6 +40,11 @@ class GridSimulateRequest(BaseModel):
 
 class ControlToggleRequest(BaseModel):
     appliance_id: str = Field(description="appliance to switch on/off")
+
+
+class AssistantRequest(BaseModel):
+    message: str = Field(min_length=1, description="user chat message")
+    home_id: str = demo.DEMO_HOME_ID
 
 
 
@@ -412,6 +418,18 @@ def get_recommendations(home_id: str = demo.DEMO_HOME_ID) -> dict:
 @router.post("/recommendations/generate")
 def recs_generate(home_id: str = demo.DEMO_HOME_ID) -> dict:
     return generate_recommendations(home_id)
+
+
+@router.post("/assistant")
+def assistant_ep(req: AssistantRequest) -> dict:
+    """Conversational energy assistant.
+
+    Rule-based intent matching over the live database: the reply, stat
+    cards and follow-up suggestions are all derived from real readings -
+    nothing is fabricated. Supports safe actions (run anomaly detection,
+    run forecast, generate recommendations).
+    """
+    return assistant.answer(req.message, req.home_id)
 
 
 # ---------------------------------------------------------------------------
