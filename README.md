@@ -183,3 +183,5 @@ moves the house voltage with real physics (`V = 230 − 16·kW/8 kW`, `I = P/(V�
   not a full SARIMA/prophet pipeline.
 - The grid feed and the smart meter are simulated, not live utility/AMI feeds.
 
+#   S m a r t H o m e - A I - E n e r g y - G r i d - O p t i m i z e r  
+ 
