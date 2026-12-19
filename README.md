@@ -1,612 +1,719 @@
-# TalentTrack AI
-### AI-Assisted Recruitment and Candidate Tracking Platform
+# Smart Home AI Energy Grid Optimizer
 
-**Developed as part of the Software Developer Intern Technical Assessment at Frigga Cloud Labs.**
+### AI-Powered Smart Home Energy Monitoring, Forecasting and Optimization Platform
 
-TalentTrack AI is a recruitment management platform designed to help recruiters organize job openings, process candidate resumes, evaluate candidate profiles, and manage the hiring pipeline through a centralized dashboard.
+A full-stack smart home energy management application that combines machine learning, energy analytics, appliance monitoring and AI-assisted recommendations to help households understand and optimize electricity consumption.
 
-The application is built using the **MERN stack (MongoDB, Express.js, React.js, and Node.js)**, with AI-assisted resume analysis and candidate-to-job matching capabilities.
+The platform brings energy monitoring, predictive analysis, anomaly detection and appliance-level control into a unified dashboard.
+
+**GitHub Repository:** [SmartHome-AI-Energy-Grid-Optimizer](https://github.com/SathyaManojBiyyapu/SmartHome-AI-Energy-Grid-Optimizer)
 
 ---
 
 ## Table of Contents
 
-1. [Project Overview](#project-overview)
-2. [Problem Statement](#problem-statement)
-3. [Key Features](#key-features)
-4. [Application Workflow](#application-workflow)
-5. [System Architecture](#system-architecture)
-6. [Technology Stack](#technology-stack)
-7. [Project Structure](#project-structure)
-8. [Database Design](#database-design)
-9. [Installation and Setup](#installation-and-setup)
-10. [Environment Variables](#environment-variables)
-11. [API Endpoints](#api-endpoints)
-12. [Resume Analysis and Matching](#resume-analysis-and-matching)
-13. [Testing and Validation](#testing-and-validation)
-14. [Code0 Usage Documentation](#code0-usage-documentation)
-15. [Security and Error Handling](#security-and-error-handling)
-16. [Future Improvements](#future-improvements)
+1. Project Overview
+2. Problem Statement
+3. Project Objectives
+4. Key Features
+5. Application Modules
+6. Application Workflow
+7. System Architecture
+8. Technology Stack
+9. Machine Learning Approach
+10. Project Structure
+11. Backend and API
+12. Database Design
+13. Installation and Setup
+14. Environment Configuration
+15. Testing and Validation
+16. Security and Error Handling
+17. Screenshots and Demonstration
+18. Code0 Development Documentation
+19. Known Limitations
+20. Future Improvements
+21. Project Information
 
 ---
 
-## Project Overview
+## 1. Project Overview
 
-Recruitment teams often receive large numbers of applications for multiple job openings. Reviewing resumes manually, comparing candidate qualifications, and tracking recruitment progress can become time-consuming.
+Electricity consumption in modern households is increasing with the growing use of electronic appliances, smart devices and home automation systems.
 
-TalentTrack AI addresses this problem by providing a centralized platform where recruiters can:
+However, most households have limited visibility into their energy usage patterns, appliance-level consumption, unnecessary energy wastage and potential cost savings.
 
-- Create and manage job openings.
-- Upload and process candidate resumes.
-- Extract relevant information from resumes.
-- Compare candidate profiles against job requirements.
-- Generate candidate match scores.
-- Track candidates through different hiring stages.
-- Manage interview schedules and recruitment progress.
+The Smart Home AI Energy Grid Optimizer addresses these challenges through an interactive energy management platform.
 
-The platform is designed to support recruiter decision-making. Candidate scores are intended as evaluation indicators, not automatic hiring or rejection decisions.
+It combines a React-based frontend with a Python backend and machine learning components to monitor energy usage, forecast consumption, detect unusual patterns and provide intelligent recommendations.
 
-## Problem Statement
+The application also includes simulated smart meter readings and appliance controls to demonstrate how an intelligent household energy management system can operate.
 
-Traditional recruitment workflows frequently involve disconnected spreadsheets, manual resume screening, repetitive data entry, and difficulty tracking candidates across multiple hiring stages.
+### Core Capabilities
 
-TalentTrack AI aims to simplify this process through a unified recruitment management system with structured candidate information and automated resume analysis.
-
-## Key Features
-
-### 1. Recruiter Dashboard
-
-- Overview of active job openings.
-- Total candidates and applications.
-- Candidates shortlisted and interviewed.
-- Recruitment pipeline statistics.
-- Recent recruitment activities.
-
-### 2. Job Management
-
-- Create, edit, and delete job openings.
-- Define job descriptions and responsibilities.
-- Specify required and preferred skills.
-- Set experience and qualification requirements.
-- View candidates associated with each job.
-
-### 3. Resume Upload and Processing
-
-- Upload candidate resumes in supported PDF and DOCX formats.
-- Extract text from uploaded documents.
-- Identify candidate information and technical skills.
-- Store structured candidate profiles.
-- Validate file formats and file sizes.
-
-### 4. AI-Assisted Resume Analysis
-
-- Extract relevant skills and qualifications.
-- Identify professional experience.
-- Analyze projects and certifications.
-- Compare resume information with job requirements.
-- Generate an explainable candidate match score.
-
-### 5. Candidate Management
-
-- Maintain a centralized candidate database.
-- View candidate profiles and uploaded resumes.
-- Search and filter candidates.
-- View applications and recruitment history.
-- Compare candidate profiles.
-
-### 6. Recruitment Pipeline
-
-Track candidates through the following stages:
-
-- Applied
-- Under Review
-- Shortlisted
-- Interview Scheduled
-- Selected
-- Rejected
-
-Recruiters can update candidate application statuses as the recruitment process progresses.
-
-### 7. Interview Management
-
-- Schedule candidate interviews.
-- Store interview dates and times.
-- Record interview details.
-- Track interview status.
-- Maintain interview feedback.
-
-### 8. Recruitment Analytics
-
-- Total applications received.
-- Candidate distribution across hiring stages.
-- Job-wise application statistics.
-- Shortlisting trends.
-- Recruitment pipeline overview.
+- Monitor household energy consumption.
+- Visualize energy usage through interactive dashboards.
+- Forecast future electricity consumption.
+- Detect unusual energy consumption patterns.
+- Monitor individual appliance activity.
+- Simulate smart meter readings.
+- Provide AI-assisted energy recommendations.
+- Analyze energy costs and consumption trends.
 
 ---
 
-## Application Workflow
+## 2. Problem Statement
 
-The application follows this workflow:
+Traditional household electricity monitoring systems primarily display consumption readings without providing sufficient insights into future demand, unusual usage patterns or opportunities for optimization.
 
-**Step 1: Recruiter Access**
+This creates several challenges:
 
-The recruiter registers or logs into the platform.
+- Difficulty identifying high-energy-consuming appliances.
+- Limited understanding of daily and monthly consumption patterns.
+- Lack of predictive insights into future electricity demand.
+- Difficulty identifying abnormal consumption.
+- Limited guidance on reducing electricity costs.
+- Lack of a centralized interface for energy monitoring and appliance management.
 
-**Step 2: Create Job Opening**
-
-The recruiter creates a job with its description, required skills, experience, and qualifications.
-
-**Step 3: Upload Resumes**
-
-Candidate resumes are uploaded through the recruitment dashboard.
-
-**Step 4: Resume Processing**
-
-The backend extracts text and identifies relevant candidate information.
-
-**Step 5: Candidate Matching**
-
-The system compares candidate profiles with the selected job requirements and calculates a match score.
-
-**Step 6: Candidate Review**
-
-Recruiters review candidate profiles, extracted information, and matching results.
-
-**Step 7: Recruitment Tracking**
-
-Candidates are moved through the recruitment pipeline, and interviews can be scheduled.
+This project aims to address these challenges through machine learning, data visualization and intelligent energy management.
 
 ---
 
-## System Architecture
+## 3. Project Objectives
 
-TalentTrack AI follows a client-server architecture.
+The primary objectives are:
+
+1. Develop a centralized smart home energy monitoring dashboard.
+2. Simulate smart meter readings and household energy activity.
+3. Apply machine learning techniques to forecast energy consumption.
+4. Detect unusual consumption patterns using anomaly detection.
+5. Provide appliance-level monitoring and control.
+6. Generate useful energy-saving recommendations.
+7. Present energy consumption and cost information through interactive visualizations.
+8. Build a modular frontend and backend architecture.
+
+---
+
+## 4. Key Features
+
+### 4.1 Smart Energy Dashboard
+
+- Centralized household energy overview.
+- Energy consumption metrics.
+- Power usage visualization.
+- Historical consumption trends.
+- Energy cost monitoring.
+- Household energy performance indicators.
+
+### 4.2 Energy Monitoring
+
+- Simulated smart meter readings.
+- Energy consumption updates.
+- Current power usage information.
+- Appliance activity monitoring.
+- Energy consumption visualization.
+
+### 4.3 Machine Learning-Based Forecasting
+
+- Predictive household energy consumption analysis.
+- Gradient Boosting-based forecasting.
+- Historical consumption analysis.
+- Forecast visualization.
+- Insights into expected energy demand.
+
+### 4.4 Anomaly Detection
+
+- Identify unusual consumption patterns.
+- Apply Isolation Forest-based anomaly detection.
+- Use statistical Z-score analysis.
+- Highlight abnormal energy usage.
+- Help identify potential energy wastage.
+
+### 4.5 Appliance Management
+
+- View household appliances.
+- Monitor appliance activity.
+- Simulate appliance state changes.
+- View appliance-level energy consumption.
+- Demonstrate energy optimization through appliance controls.
+
+### 4.6 AI Energy Assistant
+
+- Interactive energy assistance interface.
+- Energy usage explanations.
+- Energy-saving suggestions.
+- Contextual recommendations.
+- Assistance with understanding consumption patterns.
+
+### 4.7 Energy Analytics
+
+- Historical consumption analysis.
+- Energy usage trends.
+- Cost-related insights.
+- Consumption comparisons.
+- Data visualization through interactive charts.
+
+---
+
+## 5. Application Modules
+
+The application is organized into multiple functional modules.
+
+| Module | Description |
+|---|---|
+| Dashboard | Displays an overview of household energy activity |
+| Energy Monitoring | Presents simulated meter readings and usage metrics |
+| Energy Analytics | Visualizes historical energy consumption |
+| Forecasting | Predicts future energy consumption using machine learning |
+| Anomaly Detection | Identifies unusual energy consumption patterns |
+| Appliance Management | Displays and controls simulated household appliances |
+| AI Assistant | Provides energy-related explanations and recommendations |
+| System Overview | Presents household energy system information |
+
+---
+
+## 6. Application Workflow
+
+The application follows this general workflow:
+
+**Step 1: Initialize the Application**
+
+The frontend starts and establishes communication with the Python backend.
+
+**Step 2: Load Household Data**
+
+The backend provides available household energy information and initializes the demonstration environment.
+
+**Step 3: Monitor Energy Consumption**
+
+The dashboard displays energy readings, consumption metrics and appliance activity.
+
+**Step 4: Analyze Historical Data**
+
+Energy information is processed to identify consumption trends and usage patterns.
+
+**Step 5: Generate Forecasts**
+
+The machine learning component estimates future energy consumption using historical information.
+
+**Step 6: Detect Anomalies**
+
+The anomaly detection component evaluates consumption patterns and identifies unusual activity.
+
+**Step 7: Generate Recommendations**
+
+The application presents insights and energy-saving suggestions through the dashboard and AI assistant.
+
+**Step 8: Appliance Interaction**
+
+Users can interact with simulated appliance controls and observe changes in the application.
+
+---
+
+## 7. System Architecture
+
+The application follows a frontend-backend architecture with separate responsibilities for the user interface, API layer, data processing and machine learning components.
 
 ```text
-                  RECRUITER
+                     USER
                       |
                       v
-              REACT FRONTEND
+                REACT FRONTEND
+             React + TypeScript + Vite
                       |
                       v
-               EXPRESS API
+                   REST API
+                      |
+                      v
+              PYTHON FASTAPI BACKEND
                       |
           +-----------+-----------+
           |           |           |
           v           v           v
-     AUTHENTICATION  RESUME     JOB AND
-       AND USERS     PROCESSING  CANDIDATES
-          |           |           |
-          +-----------+-----------+
+      ENERGY DATA  MACHINE    APPLIANCE
+      PROCESSING   LEARNING   MANAGEMENT
+          |           |
+          |      +----+----+
+          |      |         |
+          |      v         v
+          |  FORECASTING  ANOMALY
+          |              DETECTION
+          |      |         |
+          +------+---------+
                       |
                       v
-               MATCHING ENGINE
+                SQLITE DATABASE
                       |
                       v
-                 MONGODB
+                API RESPONSE
                       |
                       v
-              DASHBOARD RESULTS
+                REACT DASHBOARD
 ```
 
 ### Architecture Components
 
-**Frontend:** Provides the recruiter interface, dashboards, forms, candidate profiles, and recruitment pipeline.
+**Frontend Layer**
 
-**Backend:** Handles authentication, API requests, business logic, resume processing, and validation.
+Built with React, TypeScript and Vite. It handles the user interface, dashboards, charts, navigation and interactive controls.
 
-**Database:** Stores recruiter accounts, jobs, candidates, applications, and interview records.
+**Backend Layer**
 
-**Resume Processing:** Extracts text and relevant information from uploaded resumes.
+Built using Python and FastAPI. It handles API requests, application logic, energy data processing and communication between application components.
 
-**Matching Engine:** Compares extracted candidate information with job requirements and produces explainable matching results.
+**Machine Learning Layer**
+
+Uses machine learning algorithms for energy consumption forecasting and anomaly detection.
+
+**Database Layer**
+
+Uses SQLite for application data persistence.
+
+**Visualization Layer**
+
+Uses interactive charts and dashboard components to display energy consumption, predictions and analytical results.
 
 ---
 
-## Technology Stack
+## 8. Technology Stack
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React.js, JavaScript |
+| Frontend | React.js |
+| Programming Languages | TypeScript, Python |
 | Build Tool | Vite |
-| Styling | Tailwind CSS |
-| Backend | Node.js |
-| API Framework | Express.js |
-| Database | MongoDB |
-| ODM | Mongoose |
-| Authentication | JWT, bcrypt |
-| File Upload | Multer |
-| Resume Parsing | PDF and DOCX parsing libraries |
-| Matching Logic | Custom weighted scoring algorithm |
-| Testing | Node.js Test Runner, Supertest |
-| Security | Helmet, express-rate-limit |
-| Development Assistance | Code0 VS Code Extension |
+| Styling | CSS |
+| Backend | Python |
+| API Framework | FastAPI |
+| Database | SQLite |
+| Machine Learning | Scikit-learn |
+| Forecasting | Gradient Boosting |
+| Anomaly Detection | Isolation Forest, Z-score |
+| Data Visualization | Recharts, D3 |
+| UI Animations | Framer Motion |
+| Icons | Lucide React |
+| API Documentation | FastAPI Swagger UI |
+| Testing | Pytest |
+| Development Environment | Visual Studio Code |
+| AI Development Assistance | Code0 VS Code Extension |
 
 ---
 
-## Project Structure
+## 9. Machine Learning Approach
+
+Machine learning is used to analyze energy consumption patterns and provide predictive insights.
+
+### 9.1 Energy Consumption Forecasting
+
+The forecasting component uses a Gradient Boosting model to estimate future household energy consumption.
+
+The model uses available historical energy information to identify patterns and generate predictions.
+
+**Purpose:**
+
+- Estimate future energy demand.
+- Understand consumption trends.
+- Support energy planning.
+- Provide predictive insights through the dashboard.
+
+### 9.2 Anomaly Detection
+
+The application uses two complementary approaches to identify unusual energy consumption.
+
+**Isolation Forest**
+
+Isolation Forest is used to identify observations that differ significantly from normal consumption patterns.
+
+**Z-Score Analysis**
+
+Z-score analysis identifies readings that deviate significantly from the statistical mean.
+
+**Purpose:**
+
+- Identify abnormal consumption.
+- Highlight unexpected usage patterns.
+- Support energy monitoring.
+- Help users investigate potential energy wastage.
+
+### 9.3 Model Output
+
+Machine learning results are presented through the dashboard to make predictions and detected anomalies easier to understand.
+
+The models provide analytical estimates and should not be interpreted as guaranteed predictions of actual electricity demand.
+
+---
+
+## 10. Project Structure
 
 ```text
-TalentTrack-AI/
+SmartHome-AI-Energy-Grid-Optimizer/
 │
-├── client/
-│   ├── public/
-│   │
-│   ├── src/
-│   │   ├── assets/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── layouts/
-│   │   ├── services/
-│   │   ├── hooks/
-│   │   ├── context/
-│   │   ├── utils/
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   │
-│   └── package.json
-│
-├── server/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── services/
-│   ├── utils/
-│   ├── tests/
-│   ├── app.js
-│   ├── server.js
-│   └── package.json
+├── backend/
+│   ├── main.py
+│   ├── requirements.txt
+│   └── ...
 │
 ├── docs/
-│   ├── architecture.md
-│   └── code0-usage.md
+│   └── ...
 │
+├── public/
+│   └── assets/
+│
+├── src/
+│   ├── assets/
+│   ├── components/
+│   ├── pages/
+│   ├── services/
+│   ├── hooks/
+│   ├── utils/
+│   ├── App.tsx
+│   └── ...
+│
+├── .env.example
 ├── .gitignore
+├── dashboard-preview.png
+├── index.html
+├── package.json
+├── package-lock.json
+├── start.ps1
+├── tsconfig.json
+├── vite.config.ts
 └── README.md
 ```
 
----
-
-## Database Design
-
-The application uses MongoDB to store recruitment-related information.
-
-### Recruiters Collection
-
-Stores recruiter account information.
-
-- Name
-- Email
-- Password hash
-- Account creation date
-
-### Jobs Collection
-
-Stores job opening information.
-
-- Job title
-- Department
-- Job description
-- Required skills
-- Preferred skills
-- Experience requirements
-- Qualifications
-- Job status
-
-### Candidates Collection
-
-Stores candidate profile information.
-
-- Candidate name
-- Email
-- Phone number
-- Resume file reference
-- Extracted skills
-- Experience
-- Education
-- Projects
-- Certifications
-
-### Applications Collection
-
-Connects candidates with job openings.
-
-- Candidate reference
-- Job reference
-- Match score
-- Application status
-- Application date
-- Recruiter notes
-
-### Interviews Collection
-
-Stores interview information.
-
-- Candidate reference
-- Job reference
-- Interview date
-- Interview type
-- Interview status
-- Feedback
+The structure above summarizes the main repository directories. The backend and frontend contain additional implementation files.
 
 ---
 
-## Installation and Setup
+## 11. Backend and API
+
+The backend is developed using Python and FastAPI.
+
+It provides API endpoints for communication between the frontend and backend services.
+
+### Backend Responsibilities
+
+- Initialize the application backend.
+- Process energy-related requests.
+- Provide household energy information.
+- Handle simulated meter data.
+- Support forecasting and anomaly detection.
+- Provide health-check information.
+- Serve structured responses to the frontend.
+
+### API Documentation
+
+The backend exposes interactive API documentation through FastAPI Swagger UI.
+
+After starting the backend, open:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### Health Check
+
+The project includes a backend health-check endpoint:
+
+```http
+GET /api/capstone/health
+```
+
+This endpoint is used by the startup script to verify backend readiness.
+
+Other API endpoints should be documented based on the actual implemented routes.
+
+---
+
+## 12. Database Design
+
+The application uses SQLite for local data persistence.
+
+The database supports the storage and retrieval of household energy information used by the application.
+
+The backend initializes and refreshes the demonstration household data during startup.
+
+The data model supports the application's energy monitoring and analytical workflows.
+
+For exact table names, columns and relationships, refer to the backend database implementation.
+
+---
+
+## 13. Installation and Setup
 
 ### Prerequisites
 
-Make sure the following are installed:
+Install the following tools:
 
-- Node.js
-- npm
-- MongoDB or MongoDB Atlas account
-- Git
+- Python 3.10 or later.
+- Node.js and npm.
+- Git.
+- Visual Studio Code.
 
-### 1. Clone the Repository
+### 13.1 Clone the Repository
 
-```bash
-git clone https://github.com/YOUR_USERNAME/TalentTrack-AI.git
+```powershell
+git clone https://github.com/SathyaManojBiyyapu/SmartHome-AI-Energy-Grid-Optimizer.git
 
-cd TalentTrack-AI
+cd SmartHome-AI-Energy-Grid-Optimizer
 ```
 
-### 2. Install Backend Dependencies
+### 13.2 Start the Complete Application
 
-```bash
-cd server
+The repository includes a PowerShell startup script that prepares and starts both the backend and frontend.
 
+Run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start.ps1
+```
+
+The script is designed to:
+
+1. Check the required development tools.
+2. Create the backend Python virtual environment if necessary.
+3. Install backend dependencies.
+4. Start the FastAPI backend.
+5. Install frontend dependencies when required.
+6. Start the Vite development server.
+
+### 13.3 Validate the Startup Configuration
+
+To check prerequisites and planned startup commands without starting the application:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start.ps1 -Check
+```
+
+### 13.4 Start Without Installing Dependencies
+
+If the virtual environment and frontend dependencies are already installed:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start.ps1 -SkipInstall
+```
+
+### 13.5 Access the Application
+
+Once the application starts, access the following URLs:
+
+| Service | URL |
+|---|---|
+| Capstone Dashboard | http://localhost:5173/capstone |
+| Main Dashboard | http://localhost:5173/ |
+| Backend API | http://127.0.0.1:8000 |
+| API Documentation | http://127.0.0.1:8000/docs |
+
+The startup script also displays the demonstration login details for the local environment.
+
+---
+
+## 14. Environment Configuration
+
+The application uses backend and frontend configuration files to manage local development settings.
+
+Refer to `.env.example` and the backend configuration before adding environment variables.
+
+Do not commit real API keys, passwords, database credentials or other secrets to the public repository.
+
+---
+
+## 15. Testing and Validation
+
+Testing is important for ensuring that the application's frontend, backend and machine learning components work as expected.
+
+### Areas to Validate
+
+| Area | Validation |
+|---|---|
+| Backend | API startup and health-check response |
+| Frontend | Application startup and page navigation |
+| Database | Data initialization and retrieval |
+| Energy Monitoring | Meter data and consumption display |
+| Forecasting | Model prediction execution |
+| Anomaly Detection | Detection of unusual sample readings |
+| Appliance Controls | Simulated state changes |
+| API Integration | Frontend and backend communication |
+| Error Handling | Invalid requests and unavailable backend |
+
+### Backend Testing
+
+The project uses Pytest for Python backend testing.
+
+From the backend directory, activate the virtual environment and run:
+
+```powershell
+cd backend
+
+.\.venv\Scripts\Activate.ps1
+
+python -m pytest
+```
+
+Record the actual test results after running the test suite.
+
+### Frontend Build Validation
+
+From the repository root:
+
+```powershell
 npm install
+
+npm run build
 ```
 
-### 3. Install Frontend Dependencies
+The build command runs TypeScript project checks followed by the Vite production build.
 
-```bash
-cd ../client
+---
 
-npm install
+## 16. Security and Error Handling
+
+The application should handle invalid requests and unexpected failures without exposing sensitive implementation details.
+
+Important considerations include:
+
+- Backend request validation.
+- Proper API error responses.
+- Safe handling of configuration values.
+- Separation of frontend and backend responsibilities.
+- Avoiding hardcoded credentials.
+- Handling unavailable backend services.
+- Validating incoming data before processing.
+
+The application should be treated as a demonstration and simulation platform unless connected to verified physical smart meter hardware and appropriately secured infrastructure.
+
+---
+
+## 17. Screenshots and Demonstration
+
+### Dashboard Preview
+
+The repository includes a dashboard preview image.
+
+![Smart Home AI Energy Grid Optimizer Dashboard](dashboard-preview.png)
+
+Additional screenshots can be added to demonstrate the application's functionality:
+
+- Main energy dashboard.
+- Energy monitoring interface.
+- Forecasting results.
+- Anomaly detection results.
+- Appliance management interface.
+- AI energy assistant.
+- Energy analytics.
+
+Store additional screenshots in:
+
+```text
+docs/screenshots/
 ```
 
-### 4. Configure Environment Variables
+Link them here using their actual filenames.
 
-Create a `.env` file inside the `server` directory.
+### Demo Video
 
-Refer to the environment variables section below.
+Add a link to a recorded application walkthrough after creating and uploading the demonstration video.
 
-### 5. Start the Backend
+---
 
-From the `server` directory:
+## 18. Code0 Development Documentation
 
-```bash
-npm run dev
+**Code0 VS Code Extension:**  
+https://marketplace.visualstudio.com/items?itemName=frigga.code0
+
+Code0 is the AI development tool required for the Frigga Cloud Labs technical assessment.
+
+This section documents the use of Code0 while reviewing, improving and testing the Smart Home AI Energy Grid Optimizer.
+
+### Development Activities
+
+| No. | Development Activity | Independent Verification |
+|---|---|---|
+| 1 | Reviewing the existing frontend and backend architecture | Compare suggested changes with the actual repository structure |
+| 2 | Reviewing FastAPI endpoints and request handling | Test relevant endpoints using Swagger UI |
+| 3 | Reviewing energy forecasting and anomaly detection logic | Execute relevant model code with sample inputs and inspect outputs |
+| 4 | Debugging frontend and backend integration | Run both services and verify dashboard data loading |
+| 5 | Reviewing error handling and application reliability | Test invalid inputs, backend failures and application startup |
+
+### Development Record
+
+For each activity, document the following:
+
+**Activity:** Name of the development task.
+
+**Code0 Prompt:** The actual prompt given to Code0.
+
+**Code0 Contribution:** What Code0 suggested or helped implement.
+
+**Independent Verification:** How the suggested solution was reviewed and tested without relying solely on the generated response.
+
+**Outcome:** What changed and whether the result worked as expected.
+
+### Documentation File
+
+Maintain detailed records in:
+
+```text
+docs/code0-usage.md
 ```
 
-### 6. Start the Frontend
-
-Open another terminal:
-
-```bash
-cd client
-
-npm run dev
-```
-
-### 7. Access the Application
-
-Open the local URL displayed by Vite in your browser.
+Only include activities that were genuinely performed using Code0. Replace the example activity descriptions with actual prompts, code changes, verification steps and outcomes before assessment submission.
 
 ---
 
-## Environment Variables
+## 19. Known Limitations
 
-Create a `.env` file inside the `server` directory.
-
-```env
-PORT=5000
-
-MONGODB_URI=your_mongodb_connection_string
-
-JWT_SECRET=your_secure_jwt_secret
-
-CLIENT_URL=http://localhost:5173
-
-NODE_ENV=development
-```
-
-**Important:** Never commit environment files, database credentials, JWT secrets, or other sensitive information to GitHub.
+- The application uses simulated smart meter readings rather than verified physical smart meter hardware.
+- Forecasting quality depends on the available historical data and model configuration.
+- Machine learning predictions may differ from actual household consumption.
+- Anomaly detection identifies statistical deviations and does not automatically establish the cause of unusual consumption.
+- Appliance controls demonstrate simulated interactions rather than direct control of physical appliances.
+- The AI assistant's recommendations should be treated as informational guidance.
+- Production deployment would require additional infrastructure, monitoring and security validation.
 
 ---
 
-## API Endpoints
-
-The following endpoints describe the planned API structure. Update them to reflect the implemented routes.
-
-### Authentication
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register recruiter |
-| POST | `/api/auth/login` | Login recruiter |
-| GET | `/api/auth/me` | Get current recruiter |
-
-### Jobs
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/jobs` | Create job |
-| GET | `/api/jobs` | Get all jobs |
-| GET | `/api/jobs/:id` | Get job details |
-| PUT | `/api/jobs/:id` | Update job |
-| DELETE | `/api/jobs/:id` | Delete job |
-
-### Candidates
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/candidates/upload` | Upload resume |
-| GET | `/api/candidates` | Get candidates |
-| GET | `/api/candidates/:id` | Get candidate details |
-| PUT | `/api/candidates/:id` | Update candidate |
-| DELETE | `/api/candidates/:id` | Delete candidate |
-
-### Applications
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/applications` | Create application |
-| GET | `/api/applications` | Get applications |
-| PUT | `/api/applications/:id/status` | Update application status |
-
-### Interviews
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/interviews` | Schedule interview |
-| GET | `/api/interviews` | Get interviews |
-| PUT | `/api/interviews/:id` | Update interview |
-| DELETE | `/api/interviews/:id` | Delete interview |
-
----
-
-## Resume Analysis and Matching
-
-TalentTrack AI uses resume extraction and a weighted matching approach to help recruiters identify relevant candidates.
-
-### Resume Information Extraction
-
-The resume processing module aims to identify:
-
-- Technical skills
-- Professional experience
-- Educational qualifications
-- Projects
-- Certifications
-- Relevant keywords
-
-### Candidate Matching Methodology
-
-The proposed matching model uses the following weighted criteria:
-
-| Evaluation Criteria | Weight |
-|---|---:|
-| Required Skills | 40% |
-| Relevant Experience | 25% |
-| Projects | 15% |
-| Education | 10% |
-| Preferred Skills and Certifications | 10% |
-| **Total** | **100%** |
-
-The final score is calculated by comparing the extracted candidate information with the requirements of a particular job.
-
-The matching system is intended to support human evaluation. It does not determine a candidate's employment suitability on its own and should not automatically reject applicants.
-
----
-
-## Testing and Validation
-
-Testing is an important part of the application development process.
-
-The project is intended to cover:
-
-- Authentication and authorization.
-- API request validation.
-- Job creation and management.
-- Resume upload validation.
-- Resume parsing.
-- Candidate matching calculations.
-- Application status updates.
-- Database operations.
-- Error handling and invalid requests.
-
-Backend tests can be executed using:
-
-```bash
-cd server
-
-npm test
-```
-
-Document actual test results and coverage after implementation.
-
----
-
-## Code0 Usage Documentation
-
-Code0 is used as a development assistance tool during the implementation of TalentTrack AI.
-
-The following activities provide a structure for documenting its use.
-
-| Activity | Development Task | Verification |
-|---|---|---|
-| 1 | Planning the MERN application architecture | Reviewed the generated structure and adjusted it to the project requirements |
-| 2 | Implementing resume upload and processing | Tested supported file formats and invalid uploads |
-| 3 | Developing backend APIs and database models | Tested API responses and database operations |
-| 4 | Implementing candidate matching logic | Checked scoring calculations against sample candidate profiles |
-| 5 | Debugging and testing application workflows | Reproduced issues and verified the fixes independently |
-
-For each activity, maintain a record of:
-
-- The prompt or task given to Code0.
-- The code or solution suggested by Code0.
-- The changes made after reviewing the suggestion.
-- How the result was independently tested.
-- The final outcome.
-
-Detailed records should be maintained in:
-
-`docs/code0-usage.md`
-
-This section should be updated with the actual prompts, work completed, and verification results during development.
-
----
-
-## Security and Error Handling
-
-The application is designed with the following engineering considerations:
-
-- Password hashing before database storage.
-- JWT-based authentication.
-- Protected API routes.
-- Request validation.
-- Centralized error-handling middleware.
-- File type and file size validation.
-- Secure handling of environment variables.
-- Appropriate HTTP status codes.
-- Protection against excessive API requests.
-
----
-
-## Future Improvements
+## 20. Future Improvements
 
 Potential improvements include:
 
-- More advanced semantic resume matching.
-- Additional resume formats.
-- Improved candidate search and filtering.
-- Email notifications for interview scheduling.
-- Role-based access for multiple recruiters.
-- Advanced recruitment analytics.
-- Exportable candidate reports.
-- Integration with external recruitment platforms.
+- Integration with physical IoT smart meters.
+- Real-time energy data streaming.
+- Solar generation forecasting.
+- Battery storage optimization.
+- Dynamic electricity tariff integration.
+- More advanced predictive models.
+- Improved anomaly explanation.
+- Automated appliance scheduling.
+- Mobile application support.
+- Cloud deployment and monitoring.
+- Multi-household energy analytics.
 
 ---
 
-## Project Information
+## 21. Project Information
 
-**Project:** TalentTrack AI
+| Field | Details |
+|---|---|
+| Project Name | Smart Home AI Energy Grid Optimizer |
+| Repository | SmartHome-AI-Energy-Grid-Optimizer |
+| Repository Owner | SathyaManojBiyyapu |
+| Frontend | React, TypeScript, Vite |
+| Backend | Python, FastAPI |
+| Database | SQLite |
+| Machine Learning | Scikit-learn |
+| Forecasting | Gradient Boosting |
+| Anomaly Detection | Isolation Forest, Z-score |
+| Testing | Pytest |
+| Development Environment | Visual Studio Code |
 
-**Assessment:** Software Developer Intern Technical Assessment
-
-**Organization:** Frigga Cloud Labs
-
-**Technology:** MongoDB, Express.js, React.js, Node.js
-
-**Repository:** [GitHub Repository](https://github.com/SathyaManojBiyyapu/SmartHome-AI-Energy-Grid-Optimizer)
+**GitHub Repository:**  
+https://github.com/SathyaManojBiyyapu/SmartHome-AI-Energy-Grid-Optimizer
 
 ---
 
-*TalentTrack AI is developed as a recruitment workflow and candidate evaluation platform, with a focus on maintainable architecture, reliable backend APIs, structured data management, and practical application of the MERN stack.*
+*Smart Home AI Energy Grid Optimizer demonstrates the integration of frontend development, backend API engineering, machine learning, data analytics and interactive energy management in a unified application.*
+
+---
+
 ![alt text](image.png)
 ![alt text](image-1.png)
