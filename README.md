@@ -603,7 +603,7 @@ Potential improvements include:
 
 **Technology:** MongoDB, Express.js, React.js, Node.js
 
-**Repository:** [GitHub Repository](https://github.com/YOUR_USERNAME/TalentTrack-AI)
+**Repository:** [GitHub Repository](https://github.com/SathyaManojBiyyapu/SmartHome-AI-Energy-Grid-Optimizer)
 
 ---
 
