@@ -1,533 +1,229 @@
-# Smart Home AI Energy Grid Analyzer
-
-B.Tech capstone project: an AI-powered platform that monitors, analyses,
-predicts and optimises household electricity consumption end-to-end.
-
-**Pipeline:** Smart-meter simulation → ingestion → preprocessing → database →
-AI engine (forecasting · anomaly detection · peak analysis) → optimisation →
-recommendations → dashboard + alerts.
-
-## Quick start
-
-### One command (Windows)
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\start.ps1
-```
-
-Creates the venv, installs both dependency sets, starts the backend (waits for
-`/api/capstone/health`) and the Vite dev server, then prints the URLs.
-`-Check` prints the planned steps without starting anything; `-SkipInstall`
-skips provisioning when the venv and `node_modules` already exist.
-
-After the first setup, the shorter command is:
-
-```powershell
-npm start
-```
-
-Do not use `npm run dev` by itself for normal use: that starts only the
-frontend, while the dashboard also requires the FastAPI backend on port 8000.
-
-### Manual (two terminals)
-
-Backend (FastAPI + SQLite + scikit-learn), http://localhost:8000:
-
-```bash
-cd backend
-python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\python -m uvicorn main:app --reload --port 8000
-```
-
-Frontend (React + Vite + TypeScript + Recharts), http://localhost:5173:
-
-```bash
-npm install
-npm run dev
-```
-
-Then open **http://localhost:5173/capstone** — the capstone dashboard. The
-demo home `HOME-001` bootstraps itself on backend startup
-(`bootstrap.ensure_demo_ready()`, see
-[docs/architecture.md](docs/architecture.md#startup-bootstrap)): a fresh
-checkout seeds 30 days of readings plus the AI layer automatically, and a
-database that has gone stale has its missing window gap-filled, so the
-dashboard is never empty. Use **Demo Mode** (top nav) to replay the full
-capstone scenario in a few minutes:
-
-1. *Seed 30 days* — realistic historical readings (with controlled anomalies)
-2. *Simulate smart meter* — live appliance-level readings
-3. *Dashboard* — consumption, cost, peak load, grid state
-4. *Simulate peak grid* — grid moves to HIGH_DEMAND / CRITICAL pricing
-5. *Inject anomaly* — e.g. AC jumps to ~4.5 kW
-6. *Run detection* — Isolation Forest + z-score flag it with an explanation
-7. *Run forecast* — 24 h horizon with MAE / RMSE / R²
-8. *Generate recommendations* — load-shifting with computed savings
-
-### Run the tests
-
-```bash
-cd backend
-.venv\Scripts\python -m pytest -q     # 52 tests, isolated temp DB
-```
-
-## Technology stack
-
-| Layer | Technology |
-| --- | --- |
-| Backend | Python, FastAPI, Uvicorn |
-| ML | scikit-learn (Gradient Boosting forecasting, Isolation Forest anomalies), NumPy |
-| Database | SQLite (collections modelled on the capstone Firestore schema) |
-| Frontend | React 19, TypeScript, Vite, React Router, Recharts, lucide-react |
-| Tests | pytest (62 tests: physics, preprocessing, AI, API, control, live meter, bootstrap, assistant) |
-
-## Feature tour (11 pages)
-
-The capstone app is mounted at `/` (the older MVP dashboard lives at `/mvp`).
-Every page reads the same FastAPI + SQLite backend - nothing is mocked in the
-UI.
-
-| Page | Route | What it shows |
-| --- | --- | --- |
-| Energy Dashboard | `/` | live KPIs, 48 h + 30 d charts, peak demand, grid load, anomalies, recommendations, **monthly budget tracker**, LIVE badge (auto-refresh every 15 s) |
-| Energy Analytics | `/analytics` | 30-day rollups, weekly totals, appliance breakdown |
-| Appliances | `/appliances` | per-appliance today/week/month kWh + cost, live running state |
-| **Live Control** | `/control` | ON/OFF switches per appliance driving a live voltage/power graph (voltage sags under load, `I = P / V·PF`) |
-| AI Insights | `/ai` | forecast metrics (MAE/RMSE/R²), feature-importance explainability, anomaly table, recommendations |
-| Forecast | `/forecast` | 24 h and 7 d forecast curves |
-| Grid Monitor | `/grid` | demand level, dynamic tariff, carbon intensity, grid history |
-| Energy History | `/history` | daily consumption/cost, CSV export |
-| **Alerts** | `/alerts` | notification feed with severity filters, anomaly detection run, detected-anomaly table |
-| Demo Mode | `/simulation` | 7-step runner: seed → simulate → inject anomaly → detect → forecast → recommend |
-| System | `/system` | admin: users, homes, collections overview, service health |
-
-A **notification bell** in the top menu bar polls `/alerts` and shows the live
-alert count (red badge when critical/high alerts exist).
-
-A floating **AI Energy Assistant** chatbot (bottom-right on every page) answers
-questions in natural language — live usage, costs, per-appliance drill-down,
-peak, anomalies, forecast, grid — with every number computed from the database
-at ask-time (`backend/assistant.py`, `POST /assistant`). It can also run
-anomaly detection, forecasts and recommendation generation on request, and
-suggests follow-up questions after each answer.
-
-### Live data (real-time meter)
-
-`backend/live_meter.py` runs a background ticker (default every 15 s) that
-samples every appliance switched on in Live Control, converts the draw into
-interval energy with the same `P = V·I·PF` physics and persists one reading per
-appliance. Today's daily aggregate is topped up in the same pass, so the
-dashboard, history and analytics grow in real time while the demo runs.
-
-- `GET  /api/capstone/live` - ticker status, switch totals, newest reading
-- `POST /api/capstone/live/tick` - force one sample (demo button)
-- `POST /api/capstone/live/start|stop` - pause/resume the ticker
-- `LIVE_METER_TICK_SECONDS=0` disables it (used by tests)
-
-## Documentation
-
-- [docs/architecture.md](docs/architecture.md) — system architecture
-- [docs/ai-model.md](docs/ai-model.md) — AI/ML methodology and metrics
-- [docs/api.md](docs/api.md) — API reference
-- [docs/database.md](docs/database.md) — database schema
-
-## Key endpoints
-
-Base: `/api/capstone` — see [docs/api.md](docs/api.md) for the full list.
-
-```
-GET  /energy/summary       POST /simulation/generate   POST /anomalies/detect
-GET  /energy/hourly        POST /simulation/anomaly    POST /recommendations/generate
-GET  /energy/daily         GET  /forecast              GET  /grid
-GET  /energy/appliance     POST /forecast/run          POST /grid/simulate
-GET  /energy/peak          GET  /anomalies             GET  /alerts
-GET  /energy/export        GET  /recommendations       GET  /control
-GET  /appliances           GET  /analytics/summary     POST /control/toggle
-GET  /admin/overview       GET  /admin/homes           POST /control/reset
-GET  /live                 POST /live/tick             POST /live/start
-GET  /health               POST /live/stop             POST /demo/seed
-POST /assistant
-```
-
-## Data pipeline (what happens on a request)
-
-```
-stored readings ─→ energy.py aggregations ─→ dashboard numbers
-stored readings ─→ forecast_ai / anomaly  ─→ AI panels  ─→ recommendations
-grid.simulate   ─→ demand level + price   ─→ tariff used in every cost figure
-```
-
-The backend also keeps a whole-home smart-meter simulator running (one reading
-every 5 s) and a live-control simulator (`/control`) where toggling appliances
-moves the house voltage with real physics (`V = 230 − 16·kW/8 kW`, `I = P/(V·PF)`).
-
-## Engineering rules honoured
-
-- No hardcoded dashboard numbers — every value flows from stored readings
-  through `energy.py` physics (`P = V·I·PF`, `kWh = kW·h`, `cost = kWh·tariff`).
-- No fake AI — forecasting trains a real Gradient-Boosting model per home and
-  reports honest chronological hold-out MAE/RMSE/R²; anomalies come from a
-  fitted Isolation Forest fused with hour-of-day z-scores, each carrying a
-  data-derived explanation.
-- Flexible-load "savings" are cost savings from shifting kWh off peak-price
-  windows — energy savings are never claimed for pure load shifting.
-- No empty dashboard — startup bootstrap guarantees current data exists.
-
-## Known limitations
-
-- SQLite stands in for Firestore; the schema maps 1:1 to the Firestore
-  collections in the spec (swap the store layer).
-- No authentication layer yet (demo mode); roles/users tables exist.
-- Forecast is a per-hour Gradient-Boosting model (recursive multi-step),
-  not a full SARIMA/prophet pipeline.
-- The grid feed and the smart meter are simulated, not live utility/AMI feeds.
-
-#   S m a r t H o m e - A I - E n e r g y - G r i d - O p t i m i z e r 
- 
- 
-
-
-
 # TalentTrack AI
+### AI-Assisted Recruitment and Candidate Tracking Platform
 
-**MongoDB Express.js React.js Node.js Resume Parsing Candidate Matching Tests**
+**Developed as part of the Software Developer Intern Technical Assessment at Frigga Cloud Labs.**
 
-A full-stack recruitment management platform that helps recruiters create job openings, upload and analyze resumes, identify qualified candidates, compare applicant profiles, and manage the hiring lifecycle.
+TalentTrack AI is a recruitment management platform designed to help recruiters organize job openings, process candidate resumes, evaluate candidate profiles, and manage the hiring pipeline through a centralized dashboard.
 
-TalentTrack AI combines resume parsing, skill extraction, explainable candidate matching, applicant ranking, interview management, and recruitment analytics into a unified platform.
+The application is built using the **MERN stack (MongoDB, Express.js, React.js, and Node.js)**, with AI-assisted resume analysis and candidate-to-job matching capabilities.
 
-**Repository:** `SathyaManojBiyyapu/TalentTrack-AI`
+---
 
 ## Table of Contents
 
-- Problem and Solution
-- Core Features
-- How the Platform Works
-- System Architecture
-- Technology Stack
-- Project Structure
-- Database Design
-- Local Setup
-- One-Command Demo
-- API Reference
-- Resume Parsing and Matching Methodology
-- Testing and Quality
-- Screenshots and Demonstration
-- Known Limitations
-- Code0 Development Activities
-- Engineering Principles
+1. [Project Overview](#project-overview)
+2. [Problem Statement](#problem-statement)
+3. [Key Features](#key-features)
+4. [Application Workflow](#application-workflow)
+5. [System Architecture](#system-architecture)
+6. [Technology Stack](#technology-stack)
+7. [Project Structure](#project-structure)
+8. [Database Design](#database-design)
+9. [Installation and Setup](#installation-and-setup)
+10. [Environment Variables](#environment-variables)
+11. [API Endpoints](#api-endpoints)
+12. [Resume Analysis and Matching](#resume-analysis-and-matching)
+13. [Testing and Validation](#testing-and-validation)
+14. [Code0 Usage Documentation](#code0-usage-documentation)
+15. [Security and Error Handling](#security-and-error-handling)
+16. [Future Improvements](#future-improvements)
 
-## Problem and Solution
+---
 
-Recruitment teams frequently receive large numbers of resumes for individual job openings. Manually reviewing applications, identifying relevant skills, comparing qualifications, and tracking candidate progress can be time-consuming.
+## Project Overview
 
-Traditional recruitment workflows also make it difficult to maintain centralized candidate records and identify suitable applicants from previously received resumes.
+Recruitment teams often receive large numbers of applications for multiple job openings. Reviewing resumes manually, comparing candidate qualifications, and tracking recruitment progress can become time-consuming.
 
-TalentTrack AI addresses these challenges through a centralized recruitment management system.
+TalentTrack AI addresses this problem by providing a centralized platform where recruiters can:
 
-The application provides a structured workflow:
+- Create and manage job openings.
+- Upload and process candidate resumes.
+- Extract relevant information from resumes.
+- Compare candidate profiles against job requirements.
+- Generate candidate match scores.
+- Track candidates through different hiring stages.
+- Manage interview schedules and recruitment progress.
 
-1. Recruiters create job openings with descriptions, required skills, experience, and qualifications.
-2. Recruiters upload individual or multiple resumes in PDF and DOCX formats.
-3. The application extracts candidate information, including skills, education, experience, certifications, and projects.
-4. An intelligent matching engine compares extracted candidate profiles against job requirements.
-5. Each candidate receives an explainable compatibility score.
-6. Recruiters review ranked candidates, matching skills, missing qualifications, and original resumes.
-7. Recruiters move candidates through different recruitment stages.
-8. Interview schedules and recruitment analytics help manage the hiring process.
+The platform is designed to support recruiter decision-making. Candidate scores are intended as evaluation indicators, not automatic hiring or rejection decisions.
 
-## Core Features
+## Problem Statement
+
+Traditional recruitment workflows frequently involve disconnected spreadsheets, manual resume screening, repetitive data entry, and difficulty tracking candidates across multiple hiring stages.
+
+TalentTrack AI aims to simplify this process through a unified recruitment management system with structured candidate information and automated resume analysis.
+
+## Key Features
 
 ### 1. Recruiter Dashboard
 
-- Centralized recruitment overview.
-- Total job openings and active positions.
-- Total registered candidates.
-- Application statistics.
-- Shortlisted and selected candidate counts.
+- Overview of active job openings.
+- Total candidates and applications.
+- Candidates shortlisted and interviewed.
+- Recruitment pipeline statistics.
 - Recent recruitment activities.
-- Hiring pipeline overview.
 
 ### 2. Job Management
 
-- Create and publish job openings.
-- Edit and update existing positions.
-- Add job descriptions and responsibilities.
-- Define required and preferred technical skills.
-- Specify minimum experience and educational qualifications.
-- Manage active, paused, and closed positions.
-- View applicants associated with individual jobs.
+- Create, edit, and delete job openings.
+- Define job descriptions and responsibilities.
+- Specify required and preferred skills.
+- Set experience and qualification requirements.
+- View candidates associated with each job.
 
 ### 3. Resume Upload and Processing
 
-- Upload individual PDF and DOCX resumes.
-- Support bulk resume uploads.
-- Validate file types and file sizes.
+- Upload candidate resumes in supported PDF and DOCX formats.
 - Extract text from uploaded documents.
-- Process candidate information.
-- Store parsed candidate profiles in MongoDB.
-- Maintain references to original resume files.
-- Handle invalid or unreadable documents.
+- Identify candidate information and technical skills.
+- Store structured candidate profiles.
+- Validate file formats and file sizes.
 
 ### 4. AI-Assisted Resume Analysis
 
-Extract and organize relevant candidate information:
+- Extract relevant skills and qualifications.
+- Identify professional experience.
+- Analyze projects and certifications.
+- Compare resume information with job requirements.
+- Generate an explainable candidate match score.
 
-- Full name and contact information.
-- Technical skills.
-- Soft skills.
-- Educational qualifications.
-- Professional experience.
-- Certifications.
-- Academic and professional projects.
-- Previous employment details.
+### 5. Candidate Management
 
-The extracted information is organized into structured candidate profiles that recruiters can review and edit when necessary.
+- Maintain a centralized candidate database.
+- View candidate profiles and uploaded resumes.
+- Search and filter candidates.
+- View applications and recruitment history.
+- Compare candidate profiles.
 
-### 5. Resume-to-Job Matching
+### 6. Recruitment Pipeline
 
-- Compare candidate skills with job requirements.
-- Identify exact and equivalent skill matches.
-- Evaluate relevant experience.
-- Compare education and qualifications.
-- Identify missing or preferred skills.
-- Generate explainable compatibility scores.
-- Display matching evidence for recruiter review.
-
-### 6. Candidate Ranking
-
-- Rank applicants based on job-specific matching scores.
-- Display candidate qualifications.
-- Highlight matching skills.
-- Identify missing requirements.
-- Filter candidates by score and recruitment status.
-- View original resumes.
-- Allow recruiters to independently review every applicant.
-
-### 7. Candidate Database
-
-- Centralized candidate records.
-- Search candidates by name, email, or skill.
-- Filter by experience, education, and application status.
-- View complete candidate profiles.
-- Identify duplicate candidate records.
-- Retrieve previously uploaded candidates for new openings.
-
-### 8. Candidate Comparison
-
-- Compare multiple candidates side by side.
-- Compare technical skills and experience.
-- Review educational qualifications.
-- Identify strengths and skill gaps.
-- Compare job-specific compatibility scores.
-- Support recruiter decision-making.
-
-### 9. Recruitment Pipeline
-
-Manage candidates through the following stages:
+Track candidates through the following stages:
 
 - Applied
-- Screening
+- Under Review
 - Shortlisted
-- Interview
+- Interview Scheduled
 - Selected
 - Rejected
 
-Recruiters can update candidate status, add internal notes, and track application progress.
+Recruiters can update candidate application statuses as the recruitment process progresses.
 
-### 10. Interview Management
+### 7. Interview Management
 
 - Schedule candidate interviews.
-- Select interview dates and times.
-- Define interview types.
-- Assign interviewers.
-- Track scheduled and completed interviews.
-- Add interview feedback.
-- Maintain interview history.
+- Store interview dates and times.
+- Record interview details.
+- Track interview status.
+- Maintain interview feedback.
 
-### 11. Analytics and Reports
+### 8. Recruitment Analytics
 
 - Total applications received.
-- Active job openings.
-- Candidate distribution by recruitment stage.
-- Shortlisting statistics.
-- Interview statistics.
-- Hiring conversion rates.
-- Job-wise recruitment performance.
+- Candidate distribution across hiring stages.
+- Job-wise application statistics.
+- Shortlisting trends.
+- Recruitment pipeline overview.
 
-## How the Platform Works
+---
 
-### Step 1: Recruiter Creates a Job Opening
+## Application Workflow
 
-A recruiter creates a vacancy by providing:
+The application follows this workflow:
 
-- Job title.
-- Job description.
-- Required technical skills.
-- Preferred skills.
-- Minimum experience.
-- Educational requirements.
-- Job location.
-- Employment type.
+**Step 1: Recruiter Access**
 
-Example:
+The recruiter registers or logs into the platform.
 
-**Full Stack Developer**
+**Step 2: Create Job Opening**
 
-Required skills:
-- React.js
-- Next.js
-- Node.js
-- MongoDB
-- TypeScript
-- REST APIs
+The recruiter creates a job with its description, required skills, experience, and qualifications.
 
-### Step 2: Upload Candidate Resumes
+**Step 3: Upload Resumes**
 
-Recruiters upload candidate resumes individually or in bulk.
+Candidate resumes are uploaded through the recruitment dashboard.
 
-Supported formats:
-- PDF
-- DOCX
+**Step 4: Resume Processing**
 
-The application validates uploaded documents before processing them.
+The backend extracts text and identifies relevant candidate information.
 
-### Step 3: Resume Parsing
+**Step 5: Candidate Matching**
 
-The resume processing service extracts text and identifies relevant candidate information.
+The system compares candidate profiles with the selected job requirements and calculates a match score.
 
-The extracted information is organized into structured fields, including skills, education, experience, certifications, and projects.
+**Step 6: Candidate Review**
 
-### Step 4: AI-Assisted Candidate Matching
+Recruiters review candidate profiles, extracted information, and matching results.
 
-The matching engine compares the candidate's extracted profile against the selected job requirements.
+**Step 7: Recruitment Tracking**
 
-It identifies:
-- Matching technical skills.
-- Related or equivalent skills.
-- Relevant experience.
-- Educational qualifications.
-- Missing requirements.
+Candidates are moved through the recruitment pipeline, and interviews can be scheduled.
 
-### Step 5: Candidate Ranking
-
-The application generates compatibility scores and displays candidates in ranked order.
-
-Illustrative example:
-
-| Candidate | Match Score | Matching Skills |
-|---|---:|---|
-| Candidate A | 94% | React, Next.js, Node.js, MongoDB |
-| Candidate B | 82% | React, JavaScript, SQL |
-| Candidate C | 67% | HTML, CSS, JavaScript |
-
-*Illustrative scores only, not actual candidate evaluations.*
-
-### Step 6: Recruitment Tracking
-
-Recruiters move candidates through the recruitment pipeline, schedule interviews, record feedback, and update application statuses.
-
-### Step 7: Analytics and Reporting
-
-The dashboard presents recruitment statistics, application progress, candidate distribution, and hiring performance.
+---
 
 ## System Architecture
 
-### Request and Data Flow
-
-1. React collects recruiter input and displays the application interface.
-2. Axios sends HTTP requests to the Express REST API.
-3. Express applies authentication, validation, and request middleware.
-4. Multer handles resume uploads.
-5. Resume parsing services extract document content.
-6. Candidate profiles and job information are validated using Mongoose.
-7. MongoDB stores recruiter, job, candidate, application, and interview records.
-8. The matching engine compares candidate profiles with job requirements.
-9. The ranking service calculates and organizes compatibility scores.
-10. React retrieves the results and updates the recruitment dashboard.
-
-### Data Pipeline
+TalentTrack AI follows a client-server architecture.
 
 ```text
-             RECRUITER
-                 |
-                 v
-          React Dashboard
-                 |
-                 v
-          Express REST API
-                 |
-          +------+------+
-          |             |
-          v             v
-      Job Creation   Resume Upload
-                        |
-                        v
-                 File Validation
-                        |
-                 +------+------+
-                 |             |
-                 v             v
-              PDF Parser   DOCX Parser
-                 |             |
-                 +------+------+
-                        |
-                        v
-                Skill Extraction
-                        |
-                        v
-               Candidate Profiles
-                        |
-                        v
-                  MongoDB
-                        |
-                        v
-                Matching Engine
-                        |
-                +-------+-------+
-                |               |
-                v               v
-            Match Score     Skill Gap
-                |               |
-                +-------+-------+
-                        |
-                        v
-                Candidate Ranking
-                        |
-                        v
-              Recruitment Pipeline
-                        |
-                        v
-              Interview Management
-                        |
-                        v
-               Analytics Dashboard
+                  RECRUITER
+                      |
+                      v
+              REACT FRONTEND
+                      |
+                      v
+               EXPRESS API
+                      |
+          +-----------+-----------+
+          |           |           |
+          v           v           v
+     AUTHENTICATION  RESUME     JOB AND
+       AND USERS     PROCESSING  CANDIDATES
+          |           |           |
+          +-----------+-----------+
+                      |
+                      v
+               MATCHING ENGINE
+                      |
+                      v
+                 MONGODB
+                      |
+                      v
+              DASHBOARD RESULTS
 ```
+
+### Architecture Components
+
+**Frontend:** Provides the recruiter interface, dashboards, forms, candidate profiles, and recruitment pipeline.
+
+**Backend:** Handles authentication, API requests, business logic, resume processing, and validation.
+
+**Database:** Stores recruiter accounts, jobs, candidates, applications, and interview records.
+
+**Resume Processing:** Extracts text and relevant information from uploaded resumes.
+
+**Matching Engine:** Compares extracted candidate information with job requirements and produces explainable matching results.
+
+---
 
 ## Technology Stack
 
-| Area | Technology | Purpose |
-|---|---|---|
-| Frontend | React.js | Interactive user interface |
-| Programming | JavaScript | Application development |
-| Build Tool | Vite | Frontend development and production builds |
-| Styling | Tailwind CSS | Responsive interface styling |
-| UI Components | Lucide React | Interface icons |
-| Backend | Node.js | Server-side application |
-| API | Express.js | REST API development |
-| Database | MongoDB | Persistent data storage |
-| ODM | Mongoose | Database schemas and validation |
-| Authentication | JWT, bcrypt | Recruiter authentication |
-| File Upload | Multer | Resume upload management |
-| PDF Processing | pdf-parse | PDF text extraction |
-| DOCX Processing | Mammoth | DOCX text extraction |
-| Matching Engine | JavaScript NLP and weighted scoring | Candidate-job matching |
-| Testing | Node.js Test Runner / Supertest | Unit and API testing |
-| Security | Helmet, express-rate-limit | API security |
-| Development Tool | Code0 VS Code Extension | AI-assisted development |
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, JavaScript |
+| Build Tool | Vite |
+| Styling | Tailwind CSS |
+| Backend | Node.js |
+| API Framework | Express.js |
+| Database | MongoDB |
+| ODM | Mongoose |
+| Authentication | JWT, bcrypt |
+| File Upload | Multer |
+| Resume Parsing | PDF and DOCX parsing libraries |
+| Matching Logic | Custom weighted scoring algorithm |
+| Testing | Node.js Test Runner, Supertest |
+| Security | Helmet, express-rate-limit |
+| Development Assistance | Code0 VS Code Extension |
 
-The initial matching engine uses transparent, configurable algorithms. External LLM services are optional rather than required for the core application.
+---
 
 ## Project Structure
 
@@ -536,497 +232,379 @@ TalentTrack-AI/
 │
 ├── client/
 │   ├── public/
+│   │
 │   ├── src/
 │   │   ├── assets/
 │   │   ├── components/
-│   │   │   ├── dashboard/
-│   │   │   ├── candidates/
-│   │   │   ├── jobs/
-│   │   │   ├── pipeline/
-│   │   │   └── common/
-│   │   │
 │   │   ├── pages/
-│   │   │   ├── Login.jsx
-│   │   │   ├── Register.jsx
-│   │   │   ├── Dashboard.jsx
-│   │   │   ├── Jobs.jsx
-│   │   │   ├── CreateJob.jsx
-│   │   │   ├── Candidates.jsx
-│   │   │   ├── CandidateProfile.jsx
-│   │   │   ├── CandidateComparison.jsx
-│   │   │   ├── Pipeline.jsx
-│   │   │   ├── Interviews.jsx
-│   │   │   └── Analytics.jsx
-│   │   │
+│   │   ├── layouts/
 │   │   ├── services/
-│   │   │   └── api.js
-│   │   ├── context/
 │   │   ├── hooks/
+│   │   ├── context/
+│   │   ├── utils/
 │   │   ├── App.jsx
 │   │   └── main.jsx
 │   │
 │   └── package.json
 │
 ├── server/
-│   ├── src/
-│   │   ├── config/
-│   │   │   └── database.js
-│   │   ├── controllers/
-│   │   ├── middleware/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   │   ├── resumeParser.js
-│   │   │   ├── skillExtractor.js
-│   │   │   ├── matchingEngine.js
-│   │   │   └── rankingService.js
-│   │   ├── utils/
-│   │   ├── app.js
-│   │   └── server.js
-│   │
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── services/
+│   ├── utils/
 │   ├── tests/
+│   ├── app.js
+│   ├── server.js
 │   └── package.json
 │
 ├── docs/
 │   ├── architecture.md
-│   └── matching-methodology.md
+│   └── code0-usage.md
 │
-├── uploads/
-├── .env.example
 ├── .gitignore
-├── package.json
 └── README.md
 ```
 
+---
+
 ## Database Design
 
-MongoDB will maintain the following collections.
+The application uses MongoDB to store recruitment-related information.
 
-### 1. Recruiters
+### Recruiters Collection
+
+Stores recruiter account information.
 
 - Name
 - Email
 - Password hash
-- Company name
-- Account timestamps
+- Account creation date
 
-### 2. Jobs
+### Jobs Collection
+
+Stores job opening information.
 
 - Job title
+- Department
 - Job description
 - Required skills
 - Preferred skills
-- Minimum experience
-- Education requirements
-- Job location
-- Employment type
+- Experience requirements
+- Qualifications
 - Job status
-- Recruiter reference
 
-### 3. Candidates
+### Candidates Collection
 
-- Full name
+Stores candidate profile information.
+
+- Candidate name
 - Email
 - Phone number
-- Technical skills
-- Soft skills
-- Education
-- Experience
-- Certifications
-- Projects
 - Resume file reference
-- Recruiter reference
+- Extracted skills
+- Experience
+- Education
+- Projects
+- Certifications
 
-### 4. Applications
+### Applications Collection
+
+Connects candidates with job openings.
 
 - Candidate reference
 - Job reference
 - Match score
-- Matched skills
-- Missing skills
-- Matching explanation
 - Application status
+- Application date
 - Recruiter notes
 
-### 5. Interviews
+### Interviews Collection
+
+Stores interview information.
 
 - Candidate reference
 - Job reference
 - Interview date
 - Interview type
-- Interviewer
 - Interview status
-- Interview feedback
+- Feedback
 
-All recruiter-owned records will be scoped to the authenticated recruiter to prevent unauthorized cross-account access.
+---
 
-## Local Setup
+## Installation and Setup
 
 ### Prerequisites
 
-- Node.js 20 or newer.
-- npm 10 or newer.
-- MongoDB 7 or compatible MongoDB deployment.
-- Git.
-- VS Code.
+Make sure the following are installed:
+
+- Node.js
+- npm
+- MongoDB or MongoDB Atlas account
+- Git
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/SathyaManojBiyyapu/TalentTrack-AI.git
+git clone https://github.com/YOUR_USERNAME/TalentTrack-AI.git
 
 cd TalentTrack-AI
 ```
 
-### 2. Install Dependencies
+### 2. Install Backend Dependencies
 
 ```bash
+cd server
+
 npm install
 ```
 
-The project uses npm workspaces for frontend and backend dependency management.
+### 3. Install Frontend Dependencies
 
-### 3. Configure Environment Variables
+```bash
+cd ../client
 
-Create a `.env` file using `.env.example`.
-
-```env
-PORT=5000
-MONGODB_URI=mongodb://127.0.0.1:27017/talenttrack
-JWT_SECRET=your_secure_secret
-CLIENT_ORIGIN=http://localhost:5173
-MAX_FILE_SIZE=5242880
+npm install
 ```
 
-Do not commit actual credentials or secrets to GitHub.
+### 4. Configure Environment Variables
 
-### 4. Start MongoDB
+Create a `.env` file inside the `server` directory.
 
-Start your local MongoDB service or configure a MongoDB Atlas connection string.
+Refer to the environment variables section below.
 
-### 5. Start Development Servers
+### 5. Start the Backend
+
+From the `server` directory:
 
 ```bash
 npm run dev
 ```
 
-This starts the React frontend and Express backend.
+### 6. Start the Frontend
 
-### 6. Access the Application
-
-| Service | URL |
-|---|---|
-| Frontend | http://localhost:5173 |
-| Backend API | http://localhost:5000 |
-| API Health Check | http://localhost:5000/api/health |
-
-### 7. Build for Production
+Open another terminal:
 
 ```bash
-npm run build
+cd client
+
+npm run dev
 ```
 
-### 8. Run Tests
+### 7. Access the Application
 
-```bash
-npm test
+Open the local URL displayed by Vite in your browser.
+
+---
+
+## Environment Variables
+
+Create a `.env` file inside the `server` directory.
+
+```env
+PORT=5000
+
+MONGODB_URI=your_mongodb_connection_string
+
+JWT_SECRET=your_secure_jwt_secret
+
+CLIENT_URL=http://localhost:5173
+
+NODE_ENV=development
 ```
 
-## One-Command Demo
+**Important:** Never commit environment files, database credentials, JWT secrets, or other sensitive information to GitHub.
 
-The application will provide a demonstration workflow with sample job openings and sample candidate records.
+---
 
-The demonstration will cover:
+## API Endpoints
 
-1. Recruiter registration and login.
-2. Creating a Full Stack Developer job opening.
-3. Uploading sample PDF and DOCX resumes.
-4. Extracting candidate information.
-5. Running the candidate matching engine.
-6. Viewing ranked candidates.
-7. Comparing candidate profiles.
-8. Updating recruitment stages.
-9. Scheduling interviews.
-10. Reviewing recruitment analytics.
-
-Sample data will be clearly identified as demonstration data.
-
-## API Reference
-
-Base URL:
-
-```text
-http://localhost:5000/api
-```
+The following endpoints describe the planned API structure. Update them to reflect the implemented routes.
 
 ### Authentication
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 |---|---|---|
-| POST | `/auth/register` | Register recruiter |
-| POST | `/auth/login` | Recruiter login |
-| GET | `/auth/me` | Retrieve recruiter profile |
+| POST | `/api/auth/register` | Register recruiter |
+| POST | `/api/auth/login` | Login recruiter |
+| GET | `/api/auth/me` | Get current recruiter |
 
-### Job Management
+### Jobs
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/jobs` | Retrieve job openings |
-| POST | `/jobs` | Create a job |
-| GET | `/jobs/:id` | Retrieve job details |
-| PATCH | `/jobs/:id` | Update job |
-| DELETE | `/jobs/:id` | Delete job |
+| POST | `/api/jobs` | Create job |
+| GET | `/api/jobs` | Get all jobs |
+| GET | `/api/jobs/:id` | Get job details |
+| PUT | `/api/jobs/:id` | Update job |
+| DELETE | `/api/jobs/:id` | Delete job |
 
-### Resume and Candidate Management
+### Candidates
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 |---|---|---|
-| POST | `/resumes/upload` | Upload individual resumes |
-| POST | `/resumes/bulk` | Bulk resume upload |
-| GET | `/candidates` | Retrieve candidates |
-| GET | `/candidates/:id` | Retrieve candidate profile |
-| PATCH | `/candidates/:id` | Update candidate details |
-| DELETE | `/candidates/:id` | Delete candidate record |
+| POST | `/api/candidates/upload` | Upload resume |
+| GET | `/api/candidates` | Get candidates |
+| GET | `/api/candidates/:id` | Get candidate details |
+| PUT | `/api/candidates/:id` | Update candidate |
+| DELETE | `/api/candidates/:id` | Delete candidate |
 
-### Matching and Ranking
+### Applications
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 |---|---|---|
-| POST | `/matching/:jobId` | Match candidates against a job |
-| GET | `/matching/:jobId/rankings` | Retrieve candidate rankings |
-| GET | `/matching/:jobId/:candidateId` | Retrieve matching explanation |
-| POST | `/matching/compare` | Compare multiple candidates |
+| POST | `/api/applications` | Create application |
+| GET | `/api/applications` | Get applications |
+| PUT | `/api/applications/:id/status` | Update application status |
 
-### Recruitment and Interviews
+### Interviews
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/applications` | Retrieve applications |
-| PATCH | `/applications/:id/status` | Update application status |
-| POST | `/interviews` | Schedule interview |
-| GET | `/interviews` | Retrieve interviews |
-| PATCH | `/interviews/:id` | Update interview |
+| POST | `/api/interviews` | Schedule interview |
+| GET | `/api/interviews` | Get interviews |
+| PUT | `/api/interviews/:id` | Update interview |
+| DELETE | `/api/interviews/:id` | Delete interview |
 
-### Analytics
+---
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/analytics/overview` | Recruitment overview |
-| GET | `/analytics/jobs` | Job-wise recruitment statistics |
-| GET | `/analytics/pipeline` | Candidate pipeline statistics |
+## Resume Analysis and Matching
 
-## Resume Parsing and Matching Methodology
+TalentTrack AI uses resume extraction and a weighted matching approach to help recruiters identify relevant candidates.
 
-### Resume Parsing
+### Resume Information Extraction
 
-The application uses document-processing libraries to extract text from PDF and DOCX resumes.
+The resume processing module aims to identify:
 
-The extracted text is processed to identify:
+- Technical skills
+- Professional experience
+- Educational qualifications
+- Projects
+- Certifications
+- Relevant keywords
 
-- Technical skills.
-- Soft skills.
-- Education and qualifications.
-- Professional experience.
-- Certifications.
-- Projects and practical experience.
+### Candidate Matching Methodology
 
-Extracted information is normalized and stored as structured candidate data.
-
-### Skill Extraction
-
-The skill extraction service uses a configurable technical and professional skills dictionary.
-
-It supports:
-- Skill normalization.
-- Case-insensitive matching.
-- Common technology aliases.
-- Duplicate skill removal.
-- Categorization of technical and soft skills.
-
-### Candidate Matching
-
-The matching engine calculates job-specific compatibility scores using configurable weighted criteria.
+The proposed matching model uses the following weighted criteria:
 
 | Evaluation Criteria | Weight |
 |---|---:|
-| Required technical skills | 40% |
-| Relevant experience | 25% |
+| Required Skills | 40% |
+| Relevant Experience | 25% |
+| Projects | 15% |
 | Education | 10% |
-| Projects and practical experience | 15% |
-| Preferred skills and certifications | 10% |
+| Preferred Skills and Certifications | 10% |
 | **Total** | **100%** |
 
-The scoring process:
+The final score is calculated by comparing the extracted candidate information with the requirements of a particular job.
 
-1. Retrieves the selected job requirements.
-2. Retrieves parsed candidate profiles.
-3. Normalizes required and extracted skills.
-4. Calculates the required skill match percentage.
-5. Evaluates relevant experience.
-6. Compares educational qualifications.
-7. Evaluates project relevance and preferred skills.
-8. Generates an overall compatibility score.
-9. Produces matching explanations and missing skill lists.
-10. Ranks candidates for recruiter review.
+The matching system is intended to support human evaluation. It does not determine a candidate's employment suitability on its own and should not automatically reject applicants.
 
-Scores are configurable indicators of job-related compatibility, not probabilities of employment success.
+---
 
-### Explainable Matching
+## Testing and Validation
 
-Each candidate profile provides:
+Testing is an important part of the application development process.
 
-- Overall match score.
-- Matching technical skills.
-- Missing required skills.
-- Preferred skill matches.
-- Relevant experience.
-- Education comparison.
-- Matching explanation.
+The project is intended to cover:
 
-The platform does not automatically reject candidates based on matching scores. Final recruitment decisions remain with human recruiters.
+- Authentication and authorization.
+- API request validation.
+- Job creation and management.
+- Resume upload validation.
+- Resume parsing.
+- Candidate matching calculations.
+- Application status updates.
+- Database operations.
+- Error handling and invalid requests.
 
-## Testing and Quality
-
-Run all automated tests:
+Backend tests can be executed using:
 
 ```bash
-npm test
-```
-
-The test suite will cover:
-
-- Recruiter registration and authentication.
-- Job creation and validation.
-- Job update and deletion.
-- PDF and DOCX resume processing.
-- Unsupported file formats.
-- Missing or invalid resume information.
-- Candidate database operations.
-- Matching score calculations.
-- Skill normalization.
-- Candidate ranking.
-- Candidate comparison.
-- Recruitment status updates.
-- Interview scheduling.
-- API error handling.
-- Recruiter-level data access restrictions.
-
-### Quality Verification
-
-```bash
-npm run build
+cd server
 
 npm test
 ```
 
-The final verification process will include:
+Document actual test results and coverage after implementation.
 
-- Frontend production build.
-- Backend API testing.
-- MongoDB integration testing.
-- Resume upload testing.
-- Validation and error handling.
-- Manual end-to-end workflow testing.
+---
 
-## Screenshots and Demonstration
+## Code0 Usage Documentation
 
-The repository will include screenshots demonstrating:
+Code0 is used as a development assistance tool during the implementation of TalentTrack AI.
 
-1. Recruiter Dashboard.
-2. Job Creation.
-3. Resume Upload and Processing.
-4. Candidate Database.
-5. AI Resume Analysis.
-6. Candidate Ranking.
-7. Candidate Comparison.
-8. Recruitment Pipeline.
-9. Interview Management.
-10. Analytics Dashboard.
+The following activities provide a structure for documenting its use.
 
-A short demonstration video will showcase the complete recruitment workflow, from creating a job opening to ranking candidates and scheduling interviews.
+| Activity | Development Task | Verification |
+|---|---|---|
+| 1 | Planning the MERN application architecture | Reviewed the generated structure and adjusted it to the project requirements |
+| 2 | Implementing resume upload and processing | Tested supported file formats and invalid uploads |
+| 3 | Developing backend APIs and database models | Tested API responses and database operations |
+| 4 | Implementing candidate matching logic | Checked scoring calculations against sample candidate profiles |
+| 5 | Debugging and testing application workflows | Reproduced issues and verified the fixes independently |
 
-## Known Limitations
+For each activity, maintain a record of:
 
-- Resume extraction accuracy depends on document structure and formatting.
-- Scanned PDF documents may require OCR support.
-- Matching scores depend on the configured scoring rules and extracted information.
-- Semantic matching across different terminology may be limited without an embedding or language model integration.
-- Interview scheduling does not initially include external calendar integrations.
-- Email notifications require an external email service.
-- Production deployment requires secure document storage, monitoring, and additional infrastructure.
-- The platform assists recruiters but does not replace human evaluation.
+- The prompt or task given to Code0.
+- The code or solution suggested by Code0.
+- The changes made after reviewing the suggestion.
+- How the result was independently tested.
+- The final outcome.
 
-## Code0 Development Activities
+Detailed records should be maintained in:
 
-Code0 VS Code Extension was used as an AI-assisted development tool during the implementation of this assessment project.
+`docs/code0-usage.md`
 
-The following development activities will be documented in `CODE0_USAGE.md`.
+This section should be updated with the actual prompts, work completed, and verification results during development.
 
-### 1. Project Architecture and Planning
+---
 
-- Used Code0 to review the MERN architecture.
-- Planned frontend components, backend routes, database models, and service separation.
-- Independently verified the application structure and module responsibilities.
+## Security and Error Handling
 
-**Outcome:** A modular and maintainable project architecture.
+The application is designed with the following engineering considerations:
 
-### 2. Resume Parsing and Data Extraction
+- Password hashing before database storage.
+- JWT-based authentication.
+- Protected API routes.
+- Request validation.
+- Centralized error-handling middleware.
+- File type and file size validation.
+- Secure handling of environment variables.
+- Appropriate HTTP status codes.
+- Protection against excessive API requests.
 
-- Used Code0 to assist with PDF and DOCX parsing implementation.
-- Reviewed extracted candidate information and field validation.
-- Independently tested valid, invalid, and incomplete resume documents.
+---
 
-**Outcome:** A structured resume processing workflow.
+## Future Improvements
 
-### 3. API and Database Integration
+Potential improvements include:
 
-- Used Code0 to assist with Express API development and Mongoose integration.
-- Reviewed database schemas, CRUD operations, and validation logic.
-- Independently verified API responses and MongoDB persistence.
+- More advanced semantic resume matching.
+- Additional resume formats.
+- Improved candidate search and filtering.
+- Email notifications for interview scheduling.
+- Role-based access for multiple recruiters.
+- Advanced recruitment analytics.
+- Exportable candidate reports.
+- Integration with external recruitment platforms.
 
-**Outcome:** Functional recruitment APIs with structured database operations.
+---
 
-### 4. Candidate Matching Engine
+## Project Information
 
-- Used Code0 to review the weighted matching algorithm and skill comparison logic.
-- Improved the matching explanation and missing skill identification.
-- Independently tested candidate profiles against different job requirements.
+**Project:** TalentTrack AI
 
-**Outcome:** Explainable candidate matching and ranking.
+**Assessment:** Software Developer Intern Technical Assessment
 
-### 5. Testing, Debugging, and Refactoring
+**Organization:** Frigga Cloud Labs
 
-- Used Code0 to identify potential bugs and improve error handling.
-- Reviewed API and integration tests.
-- Independently executed automated tests and production builds.
+**Technology:** MongoDB, Express.js, React.js, Node.js
 
-**Outcome:** Improved application reliability and maintainability.
+**Repository:** [GitHub Repository](https://github.com/YOUR_USERNAME/TalentTrack-AI)
 
-All Code0-assisted changes will be reviewed, tested, and understood before submission. Actual prompts, changes, verification steps, and outcomes will be recorded during development.
+---
 
-## Engineering Principles
-
-The project follows these engineering principles:
-
-1. **Modular Architecture:** Frontend, backend, database, and business logic are separated into maintainable modules.
-2. **Data Integrity:** Mongoose schemas and request validation maintain consistent application data.
-3. **Secure Authentication:** Password hashing and JWT-based authentication protect recruiter accounts.
-4. **Explainable Matching:** Candidate compatibility scores include supporting evidence and skill-gap information.
-5. **Human Decision-Making:** AI-assisted scores support recruiters without automatically rejecting applicants.
-6. **Reliable File Processing:** Resume uploads include file validation and error handling.
-7. **Reproducible Testing:** Automated tests verify important application workflows.
-8. **Maintainable Code:** Reusable components, services, middleware, and consistent coding conventions support future development.
-
-## About the Project
-
-**TalentTrack AI** is a full-stack recruitment management project developed as part of the Software Developer Intern technical assessment for Frigga Cloud Labs.
-
-The project demonstrates practical application development using MongoDB, Express.js, React.js, and Node.js, with a focus on document processing, database management, candidate matching, REST API development, and software testing.
-
-**Developed by:** Sathya Manoj Biyyapu
-
-**GitHub:** SathyaManojBiyyapu
-
-**Project Type:** MERN Stack | Full-Stack Development | Recruitment Management | Resume Intelligence
-
-**Assessment:** Frigga Cloud Labs – Software Developer Intern
+*TalentTrack AI is developed as a recruitment workflow and candidate evaluation platform, with a focus on maintainable architecture, reliable backend APIs, structured data management, and practical application of the MERN stack.*
