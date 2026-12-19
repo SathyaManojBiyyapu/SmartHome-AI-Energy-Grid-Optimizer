@@ -608,3 +608,5 @@ Potential improvements include:
 ---
 
 *TalentTrack AI is developed as a recruitment workflow and candidate evaluation platform, with a focus on maintainable architecture, reliable backend APIs, structured data management, and practical application of the MERN stack.*
+![alt text](image.png)
+![alt text](image-1.png)
